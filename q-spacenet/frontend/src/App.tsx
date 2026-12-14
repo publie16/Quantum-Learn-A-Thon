@@ -54,7 +54,7 @@ function Params({ cfg, set }: any) {
 
 export default function App() {
   const [tab, setTab] = useState(0), [world, setWorld] = useState<any>(null), [err, setErr] = useState(''), [busy, setBusy] = useState(false)
-  const [cfg, setCfg] = useState({ p: 1, shots: 1024, maxiter: 30 }), [sc, setSc] = useState<any>(NOFAIL)
+  const [cfg, setCfg] = useState({ p: 1, shots: 256, maxiter: 15 }), [sc, setSc] = useState<any>(NOFAIL)
   const [pipe, setPipe] = useState<any>(null), [mc, setMc] = useState<any>(null), [dis, setDis] = useState<any>(null), [labSrc, setLabSrc] = useState('sat'), [selected, setSel] = useState<any>(null)
   const [gsInfoOpen, setGsInfoOpen] = useState(false), [dcInfoOpen, setDcInfoOpen] = useState(false), [showMaxCut, setShowMaxCut] = useState(false)
   const [dark, setDark] = useState(false)

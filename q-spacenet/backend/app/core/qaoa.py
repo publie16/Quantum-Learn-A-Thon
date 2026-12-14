@@ -88,7 +88,7 @@ class QAOARunner:
         opt = minimize(objective, x0, method="COBYLA", options={"maxiter": self.maxiter, "rhobeg": 0.5})
         runtime = time.perf_counter() - t0
         xb = bp["x"]
-        fs = max(self.shots * 4, 4096)
+        fs = max(self.shots * 2, 1024)
         fexp, frows = self._score(self._execute(xb[:p], xb[p:], fs, self.seed + 1))
         for r in frows:
             if r["energy"] < best["energy"] - 1e-12:
