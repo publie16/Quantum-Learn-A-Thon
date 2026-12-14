@@ -1,4 +1,4 @@
-const BASE = (import.meta as any).env?.VITE_API ?? 'http://127.0.0.1:8000'
+const BASE = (import.meta as any).env?.VITE_API_BASE_URL || (import.meta as any).env?.VITE_API || 'http://127.0.0.1:8000'
 export async function api(path: string, body?: any) {
   let res: Response
   try { res = await fetch(BASE + path, body ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) } : undefined) }
