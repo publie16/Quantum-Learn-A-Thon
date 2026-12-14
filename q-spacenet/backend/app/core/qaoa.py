@@ -4,6 +4,7 @@ from __future__ import annotations
 import math, time
 import numpy as np
 from qiskit import QuantumCircuit, transpile
+from qiskit.circuit import ParameterVector
 from qiskit_aer import AerSimulator
 from scipy.optimize import minimize
 from .ising import IsingModel
@@ -17,11 +18,11 @@ def build_qaoa_circuit(ising: IsingModel, gammas, betas, measure=True) -> Quantu
     for g, b in zip(gammas, betas):
         qc.barrier()
         for (i, j), jij in ising.J.items():
-            qc.rzz(2 * float(g) * jij, i, j)
+            qc.rzz(2 * g * jij, i, j)
         for i, hi in ising.h.items():
-            qc.rz(2 * float(g) * hi, i)
+            qc.rz(2 * g * hi, i)
         qc.barrier()
-        qc.rx(2 * float(b), range(n))
+        qc.rx(2 * b, range(n))
     if measure:
         qc.measure_all()
     return qc
@@ -41,11 +42,16 @@ class QAOARunner:
         self.ising, self.p, self.shots, self.maxiter, self.seed = ising, p, shots, maxiter, seed
         self.evaluate = evaluate or ising.energy
         self.backend = AerSimulator()
+        self._gammas = ParameterVector("g", p)
+        self._betas = ParameterVector("b", p)
+        qc = build_qaoa_circuit(self.ising, self._gammas, self._betas)
+        self._tqc = transpile(qc, self.backend, optimization_level=0)
 
     def _execute(self, gammas, betas, shots, seed):
-        qc = build_qaoa_circuit(self.ising, gammas, betas)
-        tqc = transpile(qc, self.backend, optimization_level=0)
-        return self.backend.run(tqc, shots=shots, seed_simulator=seed).result().get_counts()
+        binds = {self._gammas[k]: float(gammas[k]) for k in range(self.p)}
+        binds.update({self._betas[k]: float(betas[k]) for k in range(self.p)})
+        bound = self._tqc.assign_parameters(binds, inplace=False)
+        return self.backend.run(bound, shots=shots, seed_simulator=seed).result().get_counts()
 
     def _score(self, counts):
         n, total, exp, rows = self.ising.n, sum(counts.values()), 0.0, []
