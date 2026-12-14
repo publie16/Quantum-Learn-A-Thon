@@ -1,27 +1,14 @@
-# Q-SpaceNet Deployment Guide
+# Q-SpaceNet Deployment Guide (Single-Link)
 
 ## 1. Architecture
-- **Frontend**: React + Vite + TypeScript + Three.js (`q-spacenet/frontend`) → **Vercel**
-- **Backend**: FastAPI + Qiskit + AerSimulator (`q-spacenet/backend`) → **Render** (or Railway)
+- **Unified App**: FastAPI (`q-spacenet/backend`) serves both the `/api/*` endpoints and the built React + Vite + Three.js frontend (`q-spacenet/frontend/dist`) from a single URL.
 
-## 2. Deploy Backend (Render)
+## 2. Deploy on Render (One Link)
 1. Connect your GitHub repository (`publie16/Quantum-Learn-A-Thon`) on Render.
-2. Render will detect `render.yaml` automatically, or configure manually:
-   - **Root Directory**: `q-spacenet/backend`
-   - **Build Command**: `pip install -r requirements.txt`
-   - **Start Command**: `uvicorn app.main:app --host 0.0.0.0 --port $PORT`
+2. Render will detect `render.yaml` automatically, which:
+   - **Build Command**: `cd q-spacenet/frontend && npm install && npm run build && cd ../backend && pip install -r requirements.txt`
+   - **Start Command**: `cd q-spacenet/backend && uvicorn app.main:app --host 0.0.0.0 --port $PORT`
    - **Health Check Path**: `/api/health`
-3. Set environment variables:
-   - `CORS_ORIGINS`: Your Vercel URL (e.g. `https://q-spacenet.vercel.app`)
-   - Optional: `FIRMS_MAP_KEY`, `N2YO_API_KEY`, `SPACETRACK_USERNAME`, `SPACETRACK_PASSWORD`
-
-## 3. Deploy Frontend (Vercel)
-1. Import `publie16/Quantum-Learn-A-Thon` in Vercel.
-2. Configure:
-   - **Root Directory**: `q-spacenet/frontend`
-   - **Framework Preset**: `Vite`
-   - **Build Command**: `npm run build`
-   - **Output Directory**: `dist`
-3. Set Environment Variable:
-   - `VITE_API_BASE_URL`: Your deployed Render backend HTTPS URL (e.g. `https://q-spacenet-api.onrender.com`)
-4. Deploy. `vercel.json` handles SPA routing.
+3. Optional environment variables:
+   - `FIRMS_MAP_KEY`, `N2YO_API_KEY`, `SPACETRACK_USERNAME`, `SPACETRACK_PASSWORD`
+   - `CORS_ORIGINS` (only needed if you also access the API from another domain)

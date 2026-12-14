@@ -1,6 +1,9 @@
 import os
+from pathlib import Path
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
 from .api import maxcut, network, requests, nasa
 
 app = FastAPI(title="Q-SpaceNet API", version="1.0.0")
@@ -19,3 +22,17 @@ def health():
     import qiskit, qiskit_aer
     return {"status": "ok", "qiskit": qiskit.__version__, "qiskit_aer": qiskit_aer.__version__,
             "backend": "AerSimulator (classical simulation)"}
+
+
+_dist_dir = Path(__file__).resolve().parent.parent.parent / "frontend" / "dist"
+if _dist_dir.is_dir():
+    _assets_dir = _dist_dir / "assets"
+    if _assets_dir.is_dir():
+        app.mount("/assets", StaticFiles(directory=str(_assets_dir)), name="assets")
+
+    @app.get("/{full_path:path}")
+    def serve_spa(full_path: str):
+        target = (_dist_dir / full_path).resolve()
+        if full_path and target.is_file() and _dist_dir.resolve() in target.parents:
+            return FileResponse(str(target))
+        return FileResponse(str(_dist_dir / "index.html"))
