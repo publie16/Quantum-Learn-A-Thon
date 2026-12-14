@@ -113,11 +113,6 @@ class CacheManager:
         # Seed initial cache with high-priority assets
         self.put_in_cache("AST-004", 1)
         self.put_in_cache("AST-002", 2)
-        # Seed baseline requests so hit/miss ratios are non-zero on startup
-        self.request_asset("AST-004", 50.1, 8.6)
-        self.request_asset("AST-002", 35.6, 139.6)
-        self.request_asset("AST-004", 37.7, -122.4)
-        self.request_asset("AST-001", 28.6, 77.2)
 
     def _eviction_score(self, asset_id: str) -> float:
         """Lower score = better candidate to evict. Considers freq, freshness, priority, predicted demand, size."""

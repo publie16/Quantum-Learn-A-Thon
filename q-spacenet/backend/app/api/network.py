@@ -1,7 +1,8 @@
 from fastapi import APIRouter, HTTPException
 from ..core.pipeline import run_pipeline
 from ..schemas import PipelineRequest, Scenario
-from ..simulation.world import base_world
+from ..simulation.cache_manager import ASSETS_CATALOG, CACHE_MANAGER
+from ..simulation.world import STATIONS, base_world
 
 router = APIRouter(prefix="/api", tags=["network"])
 
@@ -11,9 +12,24 @@ def world():
     return base_world()
 
 
+def _sync_cache_from_pipeline(res: dict):
+    sat_to_asset = {a["sat_id"]: a["id"] for a in ASSETS_CATALOG}
+    for p in res.get("placement", []):
+        aid = sat_to_asset.get(p["sat"])
+        if aid:
+            CACHE_MANAGER.put_in_cache(aid, p["region"])
+    for a in res.get("assignment", []):
+        aid = sat_to_asset.get(a["sat"])
+        st = next((s for s in STATIONS if s["id"] == a["station"]), None)
+        if aid and st:
+            CACHE_MANAGER.request_asset(aid, st["lat"], st["lon"])
+
+
 def _run(req: PipelineRequest, run_cloud=True):
     try:
-        return run_pipeline(req.scenario.model_dump(), req.p, req.shots, req.maxiter, req.seed, run_cloud)
+        res = run_pipeline(req.scenario.model_dump(), req.p, req.shots, req.maxiter, req.seed, run_cloud)
+        _sync_cache_from_pipeline(res)
+        return res
     except Exception as exc:
         raise HTTPException(status_code=500, detail=f"Optimization failed: {exc}") from exc
 
